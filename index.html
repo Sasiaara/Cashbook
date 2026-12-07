@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>வரவு செலவு கணக்கு Pro</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --income: #16a34a;
+      --income-bg: #dcfce7;
+      --expense: #dc2626;
+      --expense-bg: #fee2e2;
+      --transfer: #7c3aed;
+      --transfer-bg: #ede9fe;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --input-bg: #ffffff;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --income-bg: rgba(22, 163, 74, 0.2);
+      --expense-bg: rgba(220, 38, 38, 0.2);
+      --transfer-bg: rgba(124, 58, 237, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .top-bar h1 {
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+
+    body.dark .top-bar h1 {
+      color: #60a5fa;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .account-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .account-bar select {
+      flex: 1;
+      font-weight: 600;
+      border: 2px solid var(--primary);
+    }
+
+    .btn-manage {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-grid .card {
+      margin-bottom: 0;
+    }
+
+    .balance-card {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: white;
+      text-align: center;
+      border: none;
+    }
+
+    .balance-card .label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .balance-card .amount {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .balance-sub {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .income-card { border-left: 5px solid var(--income); }
+    .expense-card { border-left: 5px solid var(--expense); }
+
+    .stat-label { font-size: 0.82rem; color: var(--muted); }
+    .stat-amount { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    .text-income { color: var(--income); }
+    .text-expense { color: var(--expense); }
+    .text-transfer { color: var(--transfer); }
+
+    .budget-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      text-align: left;
+    }
+
+    .budget-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .type-btn {
+      padding: 9px 6px;
+      border: 2px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .type-btn.active-expense { border-color: var(--expense); background: var(--expense-bg); color: var(--expense); }
+    .type-btn.active-income { border-color: var(--income); background: var(--income-bg); color: var(--income); }
+    .type-btn.active-transfer { border-color: var(--transfer); background: var(--transfer-bg); color: var(--transfer); }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group { margin-bottom: 12px; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .cat-input-wrap {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cat-add-btn {
+      padding: 0 12px;
+      background: var(--border);
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .submit-btn {
+      flex: 1;
+      padding: 12px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cancel-edit-btn {
+      padding: 12px 16px;
+      background: var(--border);
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chart-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .chart-svg-box {
+      width: 140px;
+      height: 140px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .chart-legend {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-item {
+      font-size: 0.85rem;
+    }
+
+    .legend-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .legend-bar-bg {
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .legend-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      grid-column: 1 / -1;
+    }
+
+    .tools-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tool-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .tool-btn.csv { background: #0f766e; color: white; border: none; }
+
+    .transaction-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--input-bg);
+      gap: 10px;
+    }
+
+    .tx-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .tx-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tx-category { font-weight: 600; font-size: 0.95rem; }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .tx-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .tx-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tx-amount { font-weight: 700; font-size: 1rem; }
+
+    .mini-btn {
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .edit-btn { background: #dbeafe; color: #1d4ed8; }
+    .delete-btn { background: #fee2e2; color: #dc2626; }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 0;
+      font-size: 0.92rem;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 14px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .acc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .acc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      gap: 8px;
+    }
+
+    .acc-info { font-size: 0.9rem; }
+    .acc-sub { font-size: 0.78rem; color: var(--muted); }
+
+    @media (max-width: 480px) {
+      .form-row, .filters-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1>💰 வரவு செலவு Pro</h1>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙 இரவு</button>
+    </div>
+
+    <div class="account-bar">
+      <select id="accountSwitcher" onchange="switchAccount(this.value)"></select>
+      <button class="btn-manage" onclick="openAccountModal()">⚙️ கணக்குகள்</button>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card balance-card">
+        <div class="label" id="balanceLabel">தற்போதைய இருப்பு (Balance)</div>
+        <div class="amount" id="totalBalance">₹0</div>
+        <div class="balance-sub" id="openingInfo"></div>
+        <div class="budget-box" id="budgetBox" style="display:none;">
+          <div class="budget-info">
+            <span id="budgetLabel">மாத பட்ஜெட்</span>
+            <span id="budgetNumbers">₹0 / ₹0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="budgetProgress"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card income-card">
+        <div class="stat-label" id="incomeLabel">மொத்த வரவு</div>
+        <div class="stat-amount text-income" id="totalIncome">₹0</div>
+      </div>
+
+      <div class="card expense-card">
+        <div class="stat-label" id="expenseLabel">மொத்த செலவு</div>
+        <div class="stat-amount text-expense" id="totalExpense">₹0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span id="formHeading">புதிய கணக்கு சேர்க்க</span>
+      </div>
+
+      <form id="txForm">
+        <div class="type-toggle">
+          <button type="button" id="btnExpense" class="type-btn active-expense" onclick="setType('expense')">➖ செலவு</button>
+          <button type="button" id="btnIncome" class="type-btn" onclick="setType('income')">➕ வரவு</button>
+          <button type="button" id="btnTransfer" class="type-btn" onclick="setType('transfer')">🔁 மாற்றம்</button>
+        </div>
+
+        <div class="form-row" id="accountSelectRow" style="display:none;">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label for="txFromAccount" id="fromAccLabel">கணக்கு</label>
+            <select id="txFromAccount"></select>
+          </div>
+        </div>
+
+        <div class="form-group" id="toAccountGroup" style="display:none;">
+          <label for="txToAccount">பெறும் கணக்கு (To Account)</label>
+          <select id="txToAccount"></select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="amount">தொகை (₹)</label>
+            <input type="number" id="amount" placeholder="உதா: 500" min="0.01" step="any" required />
+          </div>
+          <div class="form-group">
+            <label for="date">தேதி</label>
+            <input type="date" id="date" required />
+          </div>
+        </div>
+
+        <div class="form-row" id="catModeRow">
+          <div class="form-group">
+            <label for="category">பிரிவு (Category)</label>
+            <div class="cat-input-wrap">
+              <select id="category"></select>
+              <button type="button" class="cat-add-btn" onclick="addCustomCategory()" title="புதிய பிரிவு சேர்க்க">+</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="paymentMode">பணம் செலுத்திய முறை</label>
+            <select id="paymentMode">
+              <option value="பணம்">💵 பணம் (Cash)</option>
+              <option value="UPI">📱 UPI / GPay</option>
+              <option value="வங்கி">🏦 வங்கி (Bank)</option>
+              <option value="கார்டு">💳 கார்டு (Card)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="note">குறிப்பு (விருப்பம்)</label>
+          <input type="text" id="note" placeholder="உதா: மளிகை சாமான், வாடகை..." maxlength="80" />
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="submit-btn" id="submitBtn">சேமிக்கவும் (Save)</button>
+          <button type="button" class="cancel-edit-btn" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">ரத்து</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>📊 செலவுப் பிரிவுகள் (Chart)</span>
+      </div>
+      <div id="chartContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>📜 கணக்குப் பதிவுகள் (History)</span>
+      </div>
+
+      <div class="tools-row">
+        <button class="tool-btn csv" onclick="exportCSV()">📥 Excel (CSV)</button>
+        <button class="tool-btn" onclick="exportBackup()">💾 Backup (JSON)</button>
+        <button class="tool-btn" onclick="document.getElementById('restoreFile').click()">📂 Restore</button>
+        <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      </div>
+
+      <div class="filters-grid">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 குறிப்பு அல்லது பிரிவு மூலம் தேட..." oninput="render()" />
+        <select id="filterType" onchange="render()">
+          <option value="all">அனைத்து வகைகள்</option>
+          <option value="income">வரவு மட்டும்</option>
+          <option value="expense">செலவு மட்டும்</option>
+          <option value="transfer">கணக்கு மாற்றம்</option>
+        </select>
+        <input type="month" id="filterMonth" onchange="render()" title="மாதம் வாரியாகப் பார்க்க" />
+      </div>
+
+      <ul class="transaction-list" id="txList"></ul>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="accountModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🏦 கணக்குகளை நிர்வகிக்க</h3>
+        <button class="icon-btn" onclick="closeAccountModal()">✕</button>
+      </div>
+
+      <ul class="acc-list" id="accountList"></ul>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin: 12px 0;" />
+      <h4 style="margin-bottom: 10px;" id="accFormTitle">புதிய கணக்கு தொடங்க</h4>
+      <form id="accountForm">
+        <div class="form-group">
+          <label for="accName">கணக்குப் பெயர்</label>
+          <input type="text" id="accName" placeholder="உதா: வீட்டுச் செலவு, கடை கணக்கு, SBI வங்கி" required maxlength="40" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="accOpening">தொடக்க இருப்பு (₹)</label>
+            <input type="number" id="accOpening" value="0" step="any" required />
+          </div>
+          <div class="form-group">
+            <label for="accBudget">மாத பட்ஜெட் (₹ - விருப்பம்)</label>
+            <input type="number" id="accBudget" value="0" min="0" step="any" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="submit-btn" id="accSubmitBtn">கணக்கு உருவாக்கவும்</button>
+          <button type="button" class="cancel-edit-btn" id="accCancelBtn" style="display:none;" onclick="resetAccForm()">ரத்து</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'varavu_selavu_pro_v2';
+    const CHART_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
+
+    const defaultState = {
+      accounts: [
+        { id: 'acc_1', name: 'தனிப்பட்ட கணக்கு (Personal)', openingBalance: 0, budget: 0 },
+        { id: 'acc_2', name: 'வங்கி / UPI கணக்கு', openingBalance: 0, budget: 0 }
+      ],
+      activeAccountId: 'acc_1',
+      transactions: [],
+      categories: {
+        expense: ['உணவு', 'மளிகை', 'பயணம் / பெட்ரோல்', 'வாடகை & பில்', 'மருத்துவம்', 'ஷாப்பிங்', 'கல்வி', 'இதர செலவு'],
+        income: ['சம்பளம்', 'வியாபாரம்', 'வட்டி / முதலீடு', 'போனஸ் / பரிசு', 'இதர வரவு']
+      },
+      darkMode: false
+    };
+
+    let state = loadState();
+    let currentType = 'expense';
+    let editingTxId = null;
+    let editingAccId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          accounts: parsed.accounts?.length ? parsed.accounts : structuredClone(defaultState.accounts),
+          activeAccountId: parsed.activeAccountId || 'acc_1',
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+          categories: parsed.categories || structuredClone(defaultState.categories),
+          darkMode: Boolean(parsed.darkMode)
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatRupees(num) {
+      return '₹' + Number(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text || '';
+      return div.innerHTML;
+    }
+
+    function setTodayDate() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      docume
